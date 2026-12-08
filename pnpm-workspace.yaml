@@ -1,0 +1,5 @@
+onlyBuiltDependencies:
+  - esbuild
+
+# The project is installed once; do not re-check dependencies on every script run.
+verifyDepsBeforeRun: false

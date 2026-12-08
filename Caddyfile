@@ -1,0 +1,5 @@
+# Замените на свой домен в переменной DOMAIN (файл .env) — сертификат Caddy получит сам.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+	reverse_proxy reposter:8080
+}
