@@ -6,6 +6,7 @@ data/
 .env.local
 .dev.vars
 .wrangler/
+.dryrun/
 *.log
 *.db
 *.db-journal
