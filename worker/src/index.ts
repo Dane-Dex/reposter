@@ -76,6 +76,19 @@ export default {
       }
     }
 
+    // Manual tick, for testing and as a fallback if Cron Triggers are unavailable
+    // on the current plan: any external scheduler can call this URL.
+    if (url.pathname === '/tick') {
+      const cfg = configFrom(env)
+      if (!cfg.webhookSecret || url.searchParams.get('key') !== cfg.webhookSecret) {
+        return new Response('forbidden', { status: 403 })
+      }
+
+      const { poller } = runtime(env)
+      const result = await poller.pollDue()
+      return Response.json({ ok: true, ...result })
+    }
+
     if (url.pathname === '/' || url.pathname === '/health') {
       return new Response('reposter: ok', {
         status: 200,
