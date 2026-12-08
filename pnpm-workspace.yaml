@@ -3,3 +3,9 @@ onlyBuiltDependencies:
 
 # The project is installed once; do not re-check dependencies on every script run.
 verifyDepsBeforeRun: false
+
+# pnpm refuses to install packages published very recently. The lockfile already
+# pins exact versions, so allow the one entry that is newer than the default window.
+# pnpm rewrites this list when a dependency is bumped to a fresh release.
+minimumReleaseAgeExclude:
+  - vite@8.4.2
