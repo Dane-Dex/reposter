@@ -43,7 +43,45 @@ AI-переписывание, водяные знаки, премодераци
 - **Дедупликация в базе, а не по курсору.** `UNIQUE(source_id, external_id)` — единственный надёжный способ не переотправить пост, когда лента отдаёт элементы не по порядку.
 - **Первый опрос — «холостой».** Он запоминает существующее и ничего не публикует.
 
-## Быстрый старт на VPS (без домена)
+## Запуск на Cloudflare Workers (без сервера)
+
+Основной способ: ни сервера, ни домена, ни открытых портов. Telegram присылает обновления вебхуком, источники опрашиваются по cron.
+
+```bash
+cd worker
+pnpm install
+npx wrangler login          # откроет браузер, войдите в Cloudflare
+```
+
+Создайте базу и подставьте её id в `worker/wrangler.jsonc`:
+
+```bash
+npx wrangler d1 create reposter
+# в выводе будет database_id — впишите его вместо REPLACE_WITH_YOUR_DATABASE_ID
+npx wrangler d1 execute reposter --remote --file=schema.sql
+```
+
+Секреты:
+
+```bash
+npx wrangler secret put BOT_TOKEN       # токен от @BotFather
+npx wrangler secret put ADMIN_IDS       # ваш id
+npx wrangler secret put WEBHOOK_SECRET  # любая длинная строка
+```
+
+Деплой и первичная настройка:
+
+```bash
+npx wrangler deploy
+# откройте один раз в браузере:
+# https://reposter.<ваш-поддомен>.workers.dev/setup?key=<WEBHOOK_SECRET>
+```
+
+Ответ `{"ok":true,"bot":"...","webhook":"..."}` означает, что токен рабочий, а вебхук зарегистрирован. Дальше — `/start` в боте.
+
+Локальная разработка: `pnpm dev` в `worker/`, секреты для него лежат в `worker/.dev.vars`.
+
+## Альтернатива: VPS с Docker
 
 Нужен только сервер с Docker. Порты открывать не нужно.
 
@@ -212,7 +250,18 @@ pnpm test
 ## Структура проекта
 
 ```
-src/
+worker/          Cloudflare Worker: вебхук, Cron Triggers, D1 (основная версия)
+├─ src/
+│  ├─ bot/       команды бота
+│  ├─ sources/   адаптеры VK, Reddit, RSS
+│  ├─ pipeline/  фильтры и замены
+│  ├─ publish/   отправка в Telegram
+│  ├─ poller.ts  опрос по расписанию
+│  └─ index.ts   fetch + scheduled
+├─ schema.sql    схема D1
+└─ wrangler.jsonc
+
+src/             альтернатива: серверная версия для VPS (Node + SQLite)
 ├─ api/          HTTP: маршруты панели, проверка initData, статика
 ├─ bot/          команды бота, форматирование ответов
 ├─ cli/          одноразовый опрос для внешнего планировщика
@@ -223,7 +272,8 @@ src/
 ├─ sources/      адаптеры VK, Reddit, RSS
 ├─ config.ts
 └─ index.ts
-web/             Mini App: React + Vite (опционально)
+
+web/             Mini App: React + Vite (опционально, только для VPS)
 docs/API.md      контракт HTTP API
 ```
 

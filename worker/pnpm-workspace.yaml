@@ -1,0 +1,13 @@
+# workerd downloads its binary in a postinstall step, so the build script must run.
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+
+# Skipped build scripts should warn, not fail the install.
+strictDepBuilds: false
+
+verifyDepsBeforeRun: false
+
+# The lockfile pins exact versions, so allow packages newer than the default window.
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-types@5.20261207.1'

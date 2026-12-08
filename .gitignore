@@ -4,6 +4,8 @@ public/
 data/
 .env
 .env.local
+.dev.vars
+.wrangler/
 *.log
 *.db
 *.db-journal

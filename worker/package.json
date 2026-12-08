@@ -1,0 +1,24 @@
+{
+  "name": "reposter-worker",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker: Telegram cross-poster with Cron Triggers and D1",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:init:local": "wrangler d1 execute reposter --local --file=schema.sql",
+    "db:init": "wrangler d1 execute reposter --remote --file=schema.sql"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "grammy": "^1.48.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
+  }
+}
